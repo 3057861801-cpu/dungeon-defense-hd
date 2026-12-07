@@ -149,6 +149,10 @@ export function endGame(victory) {
 export function renderTacticalPanel() {
   const container = document.getElementById('panel-content');
   if (!game.state) return;
+  if (game.state.selected) {
+    const panel = document.getElementById('tactical-panel');
+    if (panel) panel.scrollTop = 0;
+  }
 
   // Case 1: Overview
   if (!game.state.selected) {

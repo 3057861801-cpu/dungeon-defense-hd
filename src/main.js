@@ -68,6 +68,7 @@ let lastTime = 0;
 
 function resizeCanvas() {
   const container = document.getElementById('canvas-container');
+  if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
   const scale = Math.min(container.clientWidth / MAP_W, container.clientHeight / MAP_H);
   canvas.style.width = `${Math.floor(MAP_W * scale)}px`;
   canvas.style.height = `${Math.floor(MAP_H * scale)}px`;
@@ -77,63 +78,82 @@ function resizeCanvas() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function handleCanvasClick(clientX, clientY) {
+function handleCanvasTap(clientX, clientY, isTouch = false) {
   const state = game.state;
   if (!state || !state.running) return;
   const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+
   const x = ((clientX - rect.left) / rect.width) * MAP_W;
   const y = ((clientY - rect.top) / rect.height) * MAP_H;
 
-  // 1. Check Dungeon King (Map 2)
-  if (state.king && Math.hypot(x - state.king.x, y - state.king.y) <= 34) {
-    state.selected = { type: 'king', id: 0 };
-    renderTacticalPanel();
-    return;
+  // Adaptive hit-slop for touchscreens so small mobile viewports remain easy to tap
+  const cssScale = rect.width / MAP_W;
+  const touchBoost = isTouch ? Math.min(2.1, Math.max(1.35, 22 / Math.max(cssScale * 28, 8))) : 1.0;
+
+  if (isTouch) {
+    state.particles.push({
+      type: 'ring', x, y, r: 4, maxR: 26,
+      color: '#fde047', life: 0.24, maxLife: 0.24
+    });
   }
 
-  // 1b. Check Blood-Orb (Map 3)
-  if (state.orb && Math.hypot(x - state.orb.x, y - state.orb.y) <= 34) {
-    state.selected = { type: 'orb', id: 0 };
-    renderTacticalPanel();
-    return;
-  }
+  // Pick the closest valid interactive target within its hit radius
+  let bestTarget = null;
+  let bestDist = Infinity;
 
-  // 1c. Check Ancient Sarcophagi (Map 4)
+  const consider = (type, id, dist, maxDist) => {
+    if (dist <= maxDist && dist < bestDist) {
+      bestDist = dist;
+      bestTarget = { type, id };
+    }
+  };
+
+  if (state.king) {
+    consider('king', 0, Math.hypot(x - state.king.x, y - state.king.y), 34 * touchBoost);
+  }
+  if (state.orb) {
+    consider('orb', 0, Math.hypot(x - state.orb.x, y - state.orb.y), 34 * touchBoost);
+  }
   if (state.sarcophagi && state.sarcophagi.length > 0) {
     for (const s of state.sarcophagi) {
-      if (Math.hypot(x - s.x, y - s.y) <= 28) {
-        state.selected = { type: 'sarcophagus', id: s.id };
-        renderTacticalPanel();
-        return;
-      }
+      consider('sarcophagus', s.id, Math.hypot(x - s.x, y - s.y), 28 * touchBoost);
     }
   }
-
-  // 2. Check Slots
   for (const slot of state.slots) {
     const dSlot = Math.hypot(x - slot.x, y - slot.y);
     const dUnit = slot.unit ? Math.hypot(x - slot.unit.x, y - slot.unit.y) : Infinity;
-    if (dSlot <= 28 || dUnit <= 24) {
-      state.selected = { type: 'slot', id: slot.id };
-      renderTacticalPanel();
-      return;
-    }
+    consider('slot', slot.id, Math.min(dSlot, dUnit), 28 * touchBoost);
   }
-
-  // 3. Check Gates (Map 1)
   for (const g of state.gates) {
-    if (Math.abs(x - g.x) <= g.w / 2 + 16 && Math.abs(y - g.y) <= g.h / 2 + 16) {
-      state.selected = { type: 'gate', id: g.id };
-      renderTacticalPanel();
-      return;
+    const pad = 16 * touchBoost;
+    if (Math.abs(x - g.x) <= g.w / 2 + pad && Math.abs(y - g.y) <= g.h / 2 + pad) {
+      consider('gate', g.id, Math.hypot(x - g.x, y - g.y), Math.max(g.w, g.h) * 0.65 + pad);
     }
   }
 
-  state.selected = null;
+  state.selected = bestTarget;
   renderTacticalPanel();
 }
 
-canvas.addEventListener('click', (e) => handleCanvasClick(e.clientX, e.clientY));
+// Unified pointer handling (zero 300ms click delay on mobile, drag-tolerant)
+let pointerDownPos = null;
+canvas.addEventListener('pointerdown', (e) => {
+  sfx.init();
+  pointerDownPos = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+});
+canvas.addEventListener('pointerup', (e) => {
+  if (!pointerDownPos || pointerDownPos.pointerId !== e.pointerId) return;
+  const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  pointerDownPos = null;
+  if (moveDist <= 18) {
+    handleCanvasTap(e.clientX, e.clientY, e.pointerType === 'touch');
+  }
+});
+canvas.addEventListener('pointercancel', () => { pointerDownPos = null; });
+
+// Unlock Web Audio on first user touch/pointer gesture (iOS Safari / mobile Chrome)
+window.addEventListener('pointerdown', () => sfx.init(), { once: true, passive: true });
 
 // Keyboard shortcuts 1 / 2 / 3 for King / Blood-Orb / Sarcophagus skills, Space for pause
 window.addEventListener('keydown', (e) => {
@@ -186,7 +206,16 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
+const scheduleResize = () => {
+  resizeCanvas();
+  setTimeout(resizeCanvas, 120);
+};
 window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', scheduleResize);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', resizeCanvas);
+}
+
 renderMedalBadges();
 renderStaticMap('siege');
 resizeCanvas();

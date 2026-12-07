@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Dungeon Defense HD - 暗黑地牢重制版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,12 +82,13 @@
   <div class="flex-1 flex flex-col-reverse md:flex-row overflow-hidden relative">
 
     <!-- LEFT TACTICAL COMMAND SIDEBAR -->
-    <aside id="tactical-panel" class="stone-panel border-t md:border-t-0 md:border-r w-full md:w-72 lg:w-80 shrink-0 flex flex-col overflow-y-auto max-h-[40vh] md:max-h-full z-10 p-3 gap-2.5">
+    <aside id="tactical-panel" class="stone-panel border-t md:border-t-0 md:border-r w-full md:w-72 lg:w-80 shrink-0 flex flex-col overflow-y-auto max-h-[38dvh] md:max-h-full z-10 p-2 md:p-3 gap-2 md:gap-2.5">
       <!-- Dedicated Dungeon King Skills Panel (Shown only on Map 2) -->
-      <div id="king-skills-panel" class="hidden flex-col gap-1.5 bg-purple-950/35 border border-purple-500/40 rounded-xl p-2.5 shrink-0">
+      <div id="king-skills-panel" class="hidden flex-col gap-1.5 bg-purple-950/35 border border-purple-500/40 rounded-xl p-2 md:p-2.5 shrink-0">
         <div class="flex items-center justify-between text-xs font-bold text-purple-300">
           <span>👑 地牢之王技能</span>
-          <span class="text-[10px] text-purple-200/70">快捷键 1 / 2 / 3</span>
+          <span class="text-[10px] text-purple-200/70 hidden md:inline">快捷键 1 / 2 / 3</span>
+          <span class="text-[10px] text-purple-200/70 md:hidden">点按释放</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
           <button id="skill-btn-haste" onclick="castKingSkill('haste')" class="skill-btn btn-royal rounded-lg p-1.5 text-center cursor-pointer flex flex-col items-center">
@@ -110,10 +113,11 @@
       </div>
 
       <!-- Dedicated Blood-Orb Skills Panel (Shown only on Map 3) -->
-      <div id="orb-skills-panel" class="hidden flex-col gap-1.5 bg-rose-950/35 border border-rose-500/45 rounded-xl p-2.5 shrink-0">
+      <div id="orb-skills-panel" class="hidden flex-col gap-1.5 bg-rose-950/35 border border-rose-500/45 rounded-xl p-2 md:p-2.5 shrink-0">
         <div class="flex items-center justify-between text-xs font-bold text-rose-300">
           <span>🩸 鲜血宝珠技能</span>
-          <span class="text-[10px] text-rose-200/70">快捷键 1 / 2</span>
+          <span class="text-[10px] text-rose-200/70 hidden md:inline">快捷键 1 / 2</span>
+          <span class="text-[10px] text-rose-200/70 md:hidden">点按释放</span>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
           <button id="orb-skill-btn-lightning" onclick="castOrbSkill('lightning')" class="skill-btn btn-blood rounded-lg p-1.5 text-center cursor-pointer flex flex-col items-center">
@@ -132,10 +136,11 @@
       </div>
 
       <!-- Dedicated Portal Sarcophagus Poison Gas Panel (Shown only on Map 4) -->
-      <div id="portal-skills-panel" class="hidden flex-col gap-1.5 bg-teal-950/35 border border-teal-500/45 rounded-xl p-2.5 shrink-0">
+      <div id="portal-skills-panel" class="hidden flex-col gap-1.5 bg-teal-950/35 border border-teal-500/45 rounded-xl p-2 md:p-2.5 shrink-0">
         <div class="flex items-center justify-between text-xs font-bold text-teal-300">
           <span>⚰️ 石棺毒气机关</span>
-          <span class="text-[10px] text-teal-200/70">快捷键 1 / 2 / 3</span>
+          <span class="text-[10px] text-teal-200/70 hidden md:inline">快捷键 1 / 2 / 3</span>
+          <span class="text-[10px] text-teal-200/70 md:hidden">点按释放</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
           <button id="sarc-btn-0" onclick="triggerSarcophagus(0)" class="skill-btn btn-toxic rounded-lg p-1.5 text-center cursor-pointer flex flex-col items-center">

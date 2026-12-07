@@ -393,19 +393,111 @@ export function renderGame(ctx) {
     ctx.fillStyle = e.boss ? '#f59e0b' : '#ef4444'; ctx.fillRect(e.x - bw / 2, e.y - yOff, bw * hpRatio, bh);
   });
 
-  // 9. Projectiles
+  // 9. Projectiles (With Tapered Motion-Blur Drag Trails)
   game.state.projectiles.forEach(p => {
+    const angle = Math.atan2(p.ty - p.y, p.tx - p.x);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(angle);
     if (p.fromEnemy) {
-      ctx.fillStyle = p.color || '#60a5fa';
-      ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      const trailGrad = ctx.createLinearGradient(-22, 0, 4, 0);
+      trailGrad.addColorStop(0, 'rgba(96, 165, 250, 0)');
+      trailGrad.addColorStop(1, p.color || '#60a5fa');
+      ctx.strokeStyle = trailGrad;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(0, 0); ctx.stroke();
+
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill();
     } else {
-      const angle = Math.atan2(p.ty - p.y, p.tx - p.x);
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(angle);
-      ctx.strokeStyle = p.fire ? '#f97316' : '#e5e7eb'; ctx.lineWidth = p.fire ? 3 : 2;
+      const tailLen = p.fire ? 28 : 18;
+      const trailGrad = ctx.createLinearGradient(-tailLen, 0, 6, 0);
+      trailGrad.addColorStop(0, p.fire ? 'rgba(249, 115, 22, 0)' : 'rgba(229, 231, 235, 0)');
+      trailGrad.addColorStop(1, p.fire ? 'rgba(251, 146, 60, 0.85)' : 'rgba(229, 231, 235, 0.55)');
+      ctx.strokeStyle = trailGrad;
+      ctx.lineWidth = p.fire ? 4.2 : 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-tailLen, 0); ctx.lineTo(6, 0); ctx.stroke();
+
+      ctx.strokeStyle = p.fire ? '#f97316' : '#f1f5f9';
+      ctx.lineWidth = p.fire ? 2.6 : 1.8;
       ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.stroke();
-      if (p.fire) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(7, 0, 3.5, 0, Math.PI * 2); ctx.fill(); }
-      ctx.restore();
+      if (p.fire) {
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(7, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+      }
     }
+    ctx.restore();
+  });
+
+  // 9.5 Weighty Tapered Crescent Slash Smears (Leading Edge Sweeps Fast, Tail Drags Behind)
+  (game.state.slashEffects || []).forEach(sl => {
+    const p = 1 - sl.life / sl.maxLife; // 0 -> 1
+    const fade = Math.pow(Math.max(0, sl.life / sl.maxLife), 0.7);
+    const leadEase = 1 - Math.pow(1 - Math.min(1, p * 1.45), 3); // Fast initial cleave
+    const tailEase = Math.pow(p, 1.85);                            // Heavy lagging drag tail
+
+    const half = sl.arcSpan * 0.5;
+    const dir = sl.dir || 1;
+    const startA = -half * dir;
+    const curTail = startA + sl.arcSpan * tailEase * dir;
+    const curLead = startA + sl.arcSpan * leadEase * dir;
+    if (Math.abs(curLead - curTail) < 0.04) return;
+
+    const rOuter = sl.radius * (0.94 + p * 0.16);
+    const thick = sl.thickness * (1 - p * 0.42);
+    const steps = 12;
+
+    ctx.save();
+    ctx.translate(sl.x, sl.y);
+    ctx.rotate(sl.angle);
+    ctx.globalAlpha = fade * 0.92;
+
+    // Build tapered crescent polygon (thick near leading edge, razor-tapered at dragging tail)
+    const buildCrescent = (thickScale, radOffset) => {
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const a = curTail + (curLead - curTail) * u;
+        const ro = rOuter + radOffset;
+        const px = Math.cos(a) * ro;
+        const py = Math.sin(a) * ro;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      for (let i = steps; i >= 0; i--) {
+        const u = i / steps;
+        const a = curTail + (curLead - curTail) * u;
+        // Taper profile: 0 at tail, peaks near u = 0.72, tapers sharply to tip at u = 1.0
+        const taper = Math.sin(Math.pow(u, 0.75) * Math.PI);
+        const ri = Math.max(4, (rOuter + radOffset) - thick * thickScale * taper);
+        ctx.lineTo(Math.cos(a) * ri, Math.sin(a) * ri);
+      }
+      ctx.closePath();
+    };
+
+    // Layer 1: Outer smoky drag glow
+    ctx.shadowBlur = sl.isCrit ? 16 : (sl.isAxe ? 12 : 8);
+    ctx.shadowColor = sl.glow;
+    ctx.fillStyle = sl.glow;
+    ctx.globalAlpha = fade * 0.45;
+    buildCrescent(1.45, 2);
+    ctx.fill();
+
+    // Layer 2: Main weighted blade smear
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = sl.color;
+    ctx.globalAlpha = fade * 0.88;
+    buildCrescent(1.0, 0);
+    ctx.fill();
+
+    // Layer 3: White-hot razor leading highlight
+    ctx.fillStyle = '#ffffff';
+    ctx.globalAlpha = fade * (sl.isCrit ? 0.92 : 0.65);
+    buildCrescent(0.36, 0.5);
+    ctx.fill();
+
+    ctx.restore();
   });
 
   // 10. Jagged Chain Lightning Arcs (King Auto-Attack & Thunder Storm)
@@ -429,13 +521,25 @@ export function renderGame(ctx) {
     ctx.restore();
   });
 
-  // 11. Particles & Floating Texts
+  // 11. Particles, Drag Spark Streaks & Floating Texts
   game.state.particles.forEach(pt => {
     ctx.save();
-    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+    const alpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.globalAlpha = alpha;
     if (pt.type === 'ring') {
       ctx.strokeStyle = pt.color; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.stroke();
+    } else if (pt.type === 'streak') {
+      const spd = Math.hypot(pt.vx, pt.vy);
+      const ang = Math.atan2(pt.vy, pt.vx);
+      const drawLen = Math.max(2.5, pt.len * Math.min(1.2, spd / 110 + 0.25));
+      ctx.strokeStyle = pt.color;
+      ctx.lineWidth = pt.width * alpha + 0.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pt.x, pt.y);
+      ctx.lineTo(pt.x - Math.cos(ang) * drawLen, pt.y - Math.sin(ang) * drawLen);
+      ctx.stroke();
     } else {
       ctx.fillStyle = pt.color;
       ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();

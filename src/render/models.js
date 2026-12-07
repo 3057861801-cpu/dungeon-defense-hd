@@ -39,8 +39,43 @@ export const DarkDungeonModels = {
       c.stroke();
     }
 
+    // Compute organic 3-phase heavy swing kinematics (snap-through -> heavy drag hold -> slow undead recovery)
+    let armRot = 0;
+    let torsoLean = 0;
+    let bowRecoil = 0;
+    if (swingAnim > 0) {
+      const p = 1 - swingAnim; // 0 at impact start -> 1 at recovery end
+      if (isArch) {
+        bowRecoil = Math.sin(p * Math.PI * 3.5) * (1 - p);
+        armRot = -0.18 * (1 - p);
+        torsoLean = -0.08 * (1 - p);
+      } else {
+        const startAng = isAxe ? -1.15 : -0.92;
+        const endAng = isAxe ? 1.48 : 1.24;
+        if (p < 0.28) {
+          // Heavy accelerating cleave-through with cubic ease-out drag
+          const t = p / 0.28;
+          const ease = 1 - Math.pow(1 - t, 3);
+          armRot = startAng + (endAng - startAng) * ease;
+          torsoLean = -0.14 + 0.34 * ease;
+        } else if (p < 0.56) {
+          // Heavy momentum hold & slight downward weight sag
+          const t = (p - 0.28) / 0.28;
+          armRot = endAng + Math.sin(t * Math.PI) * (isAxe ? 0.14 : 0.08);
+          torsoLean = 0.20 + Math.sin(t * Math.PI) * 0.05;
+        } else {
+          // Slow, creaky undead recovery back to ready stance
+          const t = (p - 0.56) / 0.44;
+          const ease = t * t * (3 - 2 * t);
+          armRot = endAng * (1 - ease);
+          torsoLean = 0.20 * (1 - ease);
+        }
+      }
+    }
+
     c.translate(0, bob);
     c.scale(facing * bodyScale, bodyScale);
+    if (torsoLean !== 0) c.rotate(torsoLean);
 
     // 2. Flowing Tattered Crimson Cape (Lv.3 Swordsman) or Shadow Cloak (Archer)
     if (isSword && level === 3) {
@@ -180,7 +215,7 @@ export const DarkDungeonModels = {
     // 7. Articulated Weapon Arm & Class Weapons (Lv.1 -> Lv.2 -> Lv.3 Evolution)
     c.save();
     c.translate(6, -5);
-    if (swingAnim > 0) c.rotate(swingAnim * 1.15);
+    if (armRot !== 0) c.rotate(armRot);
 
     // Bone Arm
     c.strokeStyle = ribCol;
@@ -201,14 +236,6 @@ export const DarkDungeonModels = {
         c.strokeStyle = level === 3 ? '#f43f5e' : '#ef4444';
         c.lineWidth = 1.2;
         c.beginPath(); c.moveTo(7, 1); c.lineTo(5 + bladeLen * 0.75, 3 - bladeLen * 0.85); c.stroke();
-      }
-      // Wide crimson cleave arc when swinging
-      if (swingAnim > 0.35 && level >= 2) {
-        c.strokeStyle = level === 3 ? 'rgba(244, 63, 94, 0.75)' : 'rgba(251, 191, 36, 0.65)';
-        c.lineWidth = 3;
-        c.beginPath();
-        c.arc(0, 0, 19, -1.2, 0.8);
-        c.stroke();
       }
     } else if (isAxe) {
       // Shaft
@@ -235,14 +262,17 @@ export const DarkDungeonModels = {
       c.beginPath();
       c.arc(4, 0, 11, -Math.PI * 0.45, Math.PI * 0.45);
       c.stroke();
-      // Bowstring
-      c.strokeStyle = 'rgba(255,255,255,0.45)';
+      // Bowstring with vibrating release recoil
+      const strX = 3 + bowRecoil * 4.5;
+      c.strokeStyle = 'rgba(255,255,255,0.52)';
       c.lineWidth = 1;
-      c.beginPath(); c.moveTo(6, -10); c.lineTo(3, 0); c.lineTo(6, 10); c.stroke();
-      // Nocked Arrow (flaming at Lv.2+)
-      c.strokeStyle = level >= 2 ? '#fb923c' : '#e5e7eb';
-      c.lineWidth = 1.8;
-      c.beginPath(); c.moveTo(3, 0); c.lineTo(16, 0); c.stroke();
+      c.beginPath(); c.moveTo(6, -10); c.lineTo(strX, 0); c.lineTo(6, 10); c.stroke();
+      // Nocked Arrow (hidden briefly right after release)
+      if (swingAnim < 0.45) {
+        c.strokeStyle = level >= 2 ? '#fb923c' : '#e5e7eb';
+        c.lineWidth = 1.8;
+        c.beginPath(); c.moveTo(strX, 0); c.lineTo(16, 0); c.stroke();
+      }
       if (level >= 2) {
         c.fillStyle = '#fde047';
         c.beginPath(); c.arc(16, 0, 2.8, 0, Math.PI * 2); c.fill();
@@ -621,6 +651,11 @@ export const DarkDungeonModels = {
     c.beginPath();
     c.ellipse(0, 12 * sc, 11.5 * sc, 5 * sc, 0, 0, Math.PI * 2);
     c.fill();
+
+    // Directional hit-recoil stagger offset
+    if (e.recoilX || e.recoilY) {
+      c.translate(e.recoilX || 0, e.recoilY || 0);
+    }
 
     c.scale(sc * facing, sc);
     const flash = e.hitFlash > 0;

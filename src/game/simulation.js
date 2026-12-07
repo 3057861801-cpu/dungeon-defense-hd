@@ -290,7 +290,10 @@ export function updateGame(dt) {
     if (!u) return;
 
     if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - scaledDt * 5);
-    if (u.swingAnim > 0) u.swingAnim = Math.max(0, u.swingAnim - scaledDt * 6);
+    if (u.swingAnim > 0) {
+      const swingDecay = u.typeKey === 'axeman' ? 1.85 : (u.typeKey === 'swordsman' ? 2.35 : 2.6);
+      u.swingAnim = Math.max(0, u.swingAnim - scaledDt * swingDecay);
+    }
 
     if (u.dead) {
       u.respawnTimer += scaledDt;
@@ -368,11 +371,47 @@ export function updateGame(dt) {
             if (u.typeKey === 'swordsman' && Math.random() < stats.critChance) {
               dmg *= 2; isCrit = true;
               sfx.play('crit');
+              game.state.screenShake = Math.max(game.state.screenShake, 0.11);
               addFloatingText(target.x, target.y - 22, `暴击 ${dmg}!`, '#fbbf24', 15);
-              spawnParticles(target.x, target.y, '#fbbf24', 10);
             } else {
               sfx.play('sword');
             }
+            const strikeAngle = Math.atan2(dy, dx);
+            const isAxe = u.typeKey === 'axeman';
+            // Spawn weighty tapered crescent slash smear with trailing drag
+            const dur = isAxe ? 0.46 : (isCrit ? 0.42 : 0.34);
+            game.state.slashEffects.push({
+              x: u.x + Math.cos(strikeAngle) * 10,
+              y: u.y - 4 + Math.sin(strikeAngle) * 10,
+              vx: Math.cos(strikeAngle) * (isAxe ? 28 : 38),
+              vy: Math.sin(strikeAngle) * (isAxe ? 28 : 38),
+              angle: strikeAngle,
+              radius: isAxe ? 28 + u.level * 3 : (isCrit ? 30 + u.level * 2 : 23 + u.level * 2),
+              arcSpan: isAxe ? 2.25 : (isCrit ? 2.4 : 1.85),
+              thickness: isAxe ? 9.5 : (isCrit ? 8.5 : 6.0),
+              dir: u.facing,
+              isCrit,
+              isAxe,
+              color: isCrit ? '#fbbf24' : (isAxe ? (u.level === 3 ? '#f97316' : '#fb923c') : (u.level === 3 ? '#f43f5e' : '#e2e8f0')),
+              glow: isCrit ? '#f59e0b' : (isAxe ? '#ea580c' : (u.level === 3 ? '#e11d48' : '#38bdf8')),
+              life: dur,
+              maxLife: dur
+            });
+            if (isCrit) {
+              // Secondary cross-slash afterimage on critical strikes
+              game.state.slashEffects.push({
+                x: target.x, y: target.y - 4,
+                vx: Math.cos(strikeAngle) * 18, vy: Math.sin(strikeAngle) * 18,
+                angle: strikeAngle + 0.35, radius: 24, arcSpan: 1.9, thickness: 5.5,
+                dir: -u.facing, isCrit: true, isAxe: false,
+                color: '#fef08a', glow: '#f43f5e', life: 0.32, maxLife: 0.32
+              });
+            }
+            // Directional impact recoil & elongated drag sparks
+            const knock = isCrit ? 7.5 : (isAxe ? 6.5 : 4.2);
+            target.recoilX = (target.recoilX || 0) + Math.cos(strikeAngle) * knock;
+            target.recoilY = (target.recoilY || 0) + Math.sin(strikeAngle) * knock;
+            spawnImpactStreaks(target.x, target.y - 4, strikeAngle, isCrit ? '#fbbf24' : (isAxe ? '#fb923c' : '#f8fafc'), isCrit ? 9 : (isAxe ? 7 : 5));
             damageEnemy(target, dmg, isCrit);
           }
         } else {
@@ -395,6 +434,7 @@ export function updateGame(dt) {
   // 4. Enemies Update
   const enemyMoveMult = slowActive ? 0.55 : 1.0;
   const enemyAtkCdMult = slowActive ? (1 / 0.65) : 1.0; // -35% attack speed
+  const recoilDamp = Math.pow(0.0008, scaledDt);
 
   for (let i = game.state.enemies.length - 1; i >= 0; i--) {
     const e = game.state.enemies[i];
@@ -402,6 +442,8 @@ export function updateGame(dt) {
 
     if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - scaledDt * 5);
     if (e.atkCooldown > 0) e.atkCooldown -= scaledDt;
+    if (e.recoilX) { e.recoilX *= recoilDamp; if (Math.abs(e.recoilX) < 0.1) e.recoilX = 0; }
+    if (e.recoilY) { e.recoilY *= recoilDamp; if (Math.abs(e.recoilY) < 0.1) e.recoilY = 0; }
 
     // Burn DoT
     if (e.burnTimer > 0) {
@@ -643,13 +685,33 @@ export function updateGame(dt) {
     }
   }
 
-  // 6. Particles, Lightning Arcs & Floating Texts
+  // 6. Particles, Slash Smears, Lightning Arcs & Floating Texts
+  const dragFactor = Math.pow(0.06, scaledDt);
   for (let i = game.state.particles.length - 1; i >= 0; i--) {
     const pt = game.state.particles[i];
     pt.life -= scaledDt;
     if (pt.life <= 0) { game.state.particles.splice(i, 1); continue; }
-    if (pt.type === 'ring') pt.r += (pt.maxR - pt.r) * Math.min(1, scaledDt * 10);
-    else { pt.x += pt.vx * scaledDt; pt.y += pt.vy * scaledDt; }
+    if (pt.type === 'ring') {
+      pt.r += (pt.maxR - pt.r) * Math.min(1, scaledDt * 10);
+    } else if (pt.type === 'streak') {
+      pt.x += pt.vx * scaledDt;
+      pt.y += pt.vy * scaledDt;
+      pt.vx *= dragFactor;
+      pt.vy *= dragFactor;
+    } else {
+      pt.x += pt.vx * scaledDt;
+      pt.y += pt.vy * scaledDt;
+    }
+  }
+
+  for (let i = game.state.slashEffects.length - 1; i >= 0; i--) {
+    const sl = game.state.slashEffects[i];
+    sl.life -= scaledDt;
+    if (sl.life <= 0) { game.state.slashEffects.splice(i, 1); continue; }
+    sl.x += sl.vx * scaledDt;
+    sl.y += sl.vy * scaledDt;
+    sl.vx *= dragFactor;
+    sl.vy *= dragFactor;
   }
 
   for (let i = game.state.lightningArcs.length - 1; i >= 0; i--) {
@@ -671,6 +733,25 @@ export function updateGame(dt) {
     updateHUD();
     updateSkillButtonsUI();
     if (game.state.selected) updateSelectedPanelLive();
+  }
+}
+
+export function spawnImpactStreaks(x, y, baseAngle, color, count = 6) {
+  for (let i = 0; i < count; i++) {
+    const spread = (Math.random() - 0.5) * 1.45;
+    const ang = baseAngle + spread;
+    const speed = 95 + Math.random() * 145;
+    game.state.particles.push({
+      type: 'streak',
+      x, y,
+      vx: Math.cos(ang) * speed,
+      vy: Math.sin(ang) * speed,
+      len: 7 + Math.random() * 8,
+      width: 1.6 + Math.random() * 1.4,
+      color,
+      life: 0.24 + Math.random() * 0.22,
+      maxLife: 0.46
+    });
   }
 }
 

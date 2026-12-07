@@ -97,6 +97,7 @@ export function createInitialState(mapId, diffKey) {
     projectiles: [],
     particles: [],
     lightningArcs: [],
+    slashEffects: [],
     floatingTexts: []
   };
 }

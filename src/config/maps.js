@@ -46,8 +46,8 @@ export const MAPS = {
       { id: 13, x: 255, y: 150, zone: '地牢核心防线' }
     ],
     gates: [
-      { id: 0, name: '外城木门', x: 455, y: 495, w: 34, h: 144, orientation: 'vertical', hp: 650, maxHp: 650, waypointIdx: 3, hitFlash: 0 },
-      { id: 1, name: '内城木门', x: 825, y: 232, w: 164, h: 34, orientation: 'horizontal', hp: 850, maxHp: 850, waypointIdx: 7, hitFlash: 0 }
+      { id: 0, name: '外城木门', x: 455, y: 495, w: 34, h: 144, orientation: 'vertical', hp: 700, maxHp: 700, waypointIdx: 3, hitFlash: 0 },
+      { id: 1, name: '内城木门', x: 825, y: 232, w: 164, h: 34, orientation: 'horizontal', hp: 950, maxHp: 950, waypointIdx: 7, hitFlash: 0 }
     ],
     hasKing: false
   },

@@ -50,9 +50,9 @@ export function spawnEnemy(typeKey) {
     ? (game.state.spawnLaneToggle++ % game.state.map.paths.length)
     : 0;
   const startPt = game.state.map.paths[pathIdx][0];
-  const waveScale = 1 + (game.state.wave - 1) * 0.11;
+  const waveScale = 1 + (game.state.wave - 1) * 0.095;
   const maxHp = Math.round(def.hp * waveScale * game.state.diff.hpMult);
-  const dmg = Math.round(def.dmg * (1 + (game.state.wave - 1) * 0.05) * game.state.diff.dmgMult);
+  const dmg = Math.round(def.dmg * (1 + (game.state.wave - 1) * 0.045) * game.state.diff.dmgMult);
   const gold = Math.max(5, Math.round(def.gold * game.state.diff.goldMult));
 
   game.state.enemies.push({
@@ -81,6 +81,7 @@ export function spawnEnemy(typeKey) {
     boss: !!def.boss,
     targetUnit: null,
     burnTimer: 0,
+    burnDps: 8,
     poisonTimer: 0,
     hitFlash: 0
   });
@@ -189,7 +190,7 @@ export function updateGame(dt) {
         damageEnemy(bestTarget, autoDmg, false);
         spawnParticles(bestTarget.x, bestTarget.y, '#f43f5e', 6);
         if (orb.hp < orb.maxHp) {
-          orb.hp = Math.min(orb.maxHp, orb.hp + Math.max(3, Math.round(autoDmg * 0.15)));
+          orb.hp = Math.min(orb.maxHp, orb.hp + Math.max(2, Math.round(autoDmg * 0.10)));
         }
       }
     }
@@ -203,9 +204,9 @@ export function updateGame(dt) {
 
       orb.drainTickTimer -= scaledDt;
       if (orb.drainTickTimer <= 0 && orb.drainTargets.length > 0) {
-        orb.drainTickTimer = 0.42;
+        orb.drainTickTimer = 0.50;
         orb.castAnim = Math.max(orb.castAnim, 0.5);
-        const tickDmg = 22 + game.state.wave * 2;
+        const tickDmg = 18 + game.state.wave * 1.8;
         let totalDrained = 0;
 
         orb.drainTargets.forEach(t => {
@@ -224,7 +225,7 @@ export function updateGame(dt) {
           }
         });
 
-        const totalHeal = Math.round(totalDrained * 0.8);
+        const totalHeal = Math.round(totalDrained * 0.45);
         const orbMissing = Math.max(0, orb.maxHp - orb.hp);
         const orbHeal = Math.min(orbMissing, totalHeal);
         if (orbHeal > 0) {
@@ -232,7 +233,7 @@ export function updateGame(dt) {
           addFloatingText(orb.x, orb.y - 42, `+${Math.round(orbHeal)} 吸血`, '#fb7185', 13);
         }
         // Overflow blood healing restores injured skeletons guarding the sanctum
-        const overflow = Math.round((totalHeal - orbHeal) * 0.55);
+        const overflow = Math.round((totalHeal - orbHeal) * 0.40);
         if (overflow > 4) {
           game.state.slots.forEach(s => {
             const u = s.unit;
@@ -349,7 +350,7 @@ export function updateGame(dt) {
         game.state.projectiles.push({
           x: u.x, y: u.y - 8, tx: target.x, ty: target.y,
           target, speed: 430, dmg: stats.dmg,
-          fire: stats.fire, splashRadius: stats.splashRadius, fromEnemy: false
+          fire: stats.fire, splashRadius: stats.splashRadius, burnDps: stats.burnDps || 8, fromEnemy: false
         });
       }
     } else {
@@ -392,7 +393,7 @@ export function updateGame(dt) {
   });
 
   // 4. Enemies Update
-  const enemyMoveMult = slowActive ? 0.50 : 1.0;
+  const enemyMoveMult = slowActive ? 0.55 : 1.0;
   const enemyAtkCdMult = slowActive ? (1 / 0.65) : 1.0; // -35% attack speed
 
   for (let i = game.state.enemies.length - 1; i >= 0; i--) {
@@ -405,7 +406,7 @@ export function updateGame(dt) {
     // Burn DoT
     if (e.burnTimer > 0) {
       e.burnTimer -= scaledDt;
-      e.hp -= 8 * scaledDt;
+      e.hp -= (e.burnDps || 8) * scaledDt;
       if (Math.random() < 0.2) spawnParticles(e.x, e.y, '#f97316', 1);
       if (e.hp <= 0) { onEnemyKilled(e); game.state.enemies.splice(i, 1); continue; }
     }
@@ -417,7 +418,7 @@ export function updateGame(dt) {
       for (const pc of game.state.poisonClouds) {
         if (Math.hypot(e.x - pc.x, e.y - pc.y) <= pc.radius) {
           e.hp -= pc.dps * scaledDt;
-          e.poisonTimer = 3.5;
+          e.poisonTimer = 3.0;
           if (pc.slow > maxCloudSlow) maxCloudSlow = pc.slow;
         }
       }
@@ -426,21 +427,22 @@ export function updateGame(dt) {
     }
     if (e.poisonTimer > 0) {
       e.poisonTimer -= scaledDt;
-      e.hp -= (12 + game.state.wave * 1.5) * scaledDt;
+      e.hp -= (9 + game.state.wave * 1.0) * scaledDt;
       if (Math.random() < 0.22) spawnParticles(e.x, e.y - 4, '#4ade80', 1);
       if (e.hp <= 0) { onEnemyKilled(e); game.state.enemies.splice(i, 1); continue; }
     }
 
     const effectiveMoveMult = enemyMoveMult * gasSlowMult;
 
-    // Cleric Healing
+    // Cleric Healing (scales smoothly with wave)
     if (e.healer) {
       e.healCooldown -= scaledDt;
       if (e.healCooldown <= 0) {
         let healed = false;
+        const healAmt = 32 + game.state.wave * 3;
         for (const ally of game.state.enemies) {
           if (ally.hp > 0 && ally.hp < ally.maxHp && Math.hypot(ally.x - e.x, ally.y - e.y) <= 115) {
-            ally.hp = Math.min(ally.maxHp, ally.hp + 38);
+            ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
             spawnParticles(ally.x, ally.y, '#fef08a', 6);
             healed = true;
           }
@@ -622,7 +624,9 @@ export function updateGame(dt) {
           game.state.enemies.forEach(e => {
             if (e.hp > 0 && Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splashRadius) {
               e.burnTimer = 2.5;
-              damageEnemy(e, p.dmg, false);
+              e.burnDps = Math.max(e.burnDps || 0, p.burnDps || 8);
+              const hitDmg = e === p.target ? p.dmg : Math.round(p.dmg * 0.70);
+              damageEnemy(e, hitDmg, false);
             }
           });
         } else if (p.target && p.target.hp > 0) {

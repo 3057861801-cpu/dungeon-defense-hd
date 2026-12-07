@@ -308,7 +308,7 @@ export function renderTacticalPanel() {
           </span>
         </div>
         <div class="grid grid-cols-3 gap-1.5 text-center">
-          <div class="bg-black/40 rounded-lg py-1"><div class="text-[10px] text-gray-400">毒伤/秒</div><div class="font-bold text-emerald-300">${Math.round(stats.dps + game.state.wave * 2.5)}</div></div>
+          <div class="bg-black/40 rounded-lg py-1"><div class="text-[10px] text-gray-400">毒伤/秒</div><div class="font-bold text-emerald-300">${Math.round(stats.dps + game.state.wave * 1.6)}</div></div>
           <div class="bg-black/40 rounded-lg py-1"><div class="text-[10px] text-gray-400">范围</div><div class="font-bold text-teal-300">${stats.radius}</div></div>
           <div class="bg-black/40 rounded-lg py-1"><div class="text-[10px] text-gray-400">冷却</div><div class="font-bold text-sky-300">${stats.maxCd}s</div></div>
         </div>
@@ -332,7 +332,7 @@ export function renderTacticalPanel() {
   if (game.state.selected.type === 'gate') {
     const g = game.state.gates[game.state.selected.id];
     const ratio = Math.round((g.hp / g.maxHp) * 100);
-    const repairCost = g.hp < g.maxHp ? Math.max(25, Math.round((1 - g.hp / g.maxHp) * 120)) : 0;
+    const repairCost = g.hp < g.maxHp ? Math.max(25, Math.round((1 - g.hp / g.maxHp) * 100)) : 0;
     container.innerHTML = `
       <div class="text-xs font-bold text-amber-400 border-b border-gray-700/80 pb-1.5 flex items-center justify-between">
         <span>🚪 ${g.name}</span>

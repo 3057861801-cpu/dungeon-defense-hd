@@ -76,7 +76,7 @@ export function createInitialState(mapId, diffKey) {
       castAnim: 0,
       drainTargets: [],
       skills: {
-        lightning: { cd: 0, maxCd: 14, duration: 0, activeTimer: 0 },
+        lightning: { cd: 0, maxCd: 15, duration: 0, activeTimer: 0 },
         drain:     { cd: 0, maxCd: 20, duration: 6, activeTimer: 0 }
       }
     } : null,

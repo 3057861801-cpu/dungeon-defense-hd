@@ -4,32 +4,32 @@
 export const DIFFICULTIES = {
   easy:   { label: '简单', medal: '🥉 青铜勋章', startGold: 340, lives: 20, kingHp: 1400, orbHp: 1500, hpMult: 0.80, dmgMult: 0.80, goldMult: 1.15 },
   normal: { label: '普通', medal: '🥈 白银勋章', startGold: 260, lives: 15, kingHp: 1100, orbHp: 1200, hpMult: 1.00, dmgMult: 1.00, goldMult: 1.00 },
-  hard:   { label: '困难', medal: '🥇 黄金勋章', startGold: 220, lives: 10, kingHp: 900,  orbHp: 950,  hpMult: 1.28, dmgMult: 1.20, goldMult: 0.95 }
+  hard:   { label: '困难', medal: '🥇 黄金勋章', startGold: 235, lives: 10, kingHp: 900,  orbHp: 950,  hpMult: 1.24, dmgMult: 1.18, goldMult: 0.95 }
 };
 
 export const SKELETON_TYPES = {
   swordsman: {
     id: 'swordsman', name: '骷髅剑士', icon: '⚔️', role: '近战输出 / 暴击', color: '#38bdf8', cost: 60,
     levels: [
-      { hp: 165, dmg: 22, atkSpeed: 0.85, armor: 2, aggroRange: 98,  atkRange: 30, critChance: 0.18, upgradeCost: 85,  desc: '主动迎敌劈砍，18% 概率触发 2 倍背刺暴击。' },
-      { hp: 240, dmg: 35, atkSpeed: 0.78, armor: 4, aggroRange: 108, atkRange: 32, critChance: 0.32, upgradeCost: 130, desc: '强化剑术，32% 概率触发 2 倍黄金暴击斩击。' },
-      { hp: 340, dmg: 52, atkSpeed: 0.70, armor: 6, aggroRange: 118, atkRange: 34, critChance: 0.48, upgradeCost: 0,   desc: '宗师级骷髅剑士，48% 致命暴击，斩杀精英利器。' }
+      { hp: 170, dmg: 22, atkSpeed: 0.85, armor: 2, aggroRange: 98,  atkRange: 30, critChance: 0.18, upgradeCost: 85,  desc: '主动迎敌劈砍，18% 概率触发 2 倍背刺暴击。' },
+      { hp: 250, dmg: 35, atkSpeed: 0.78, armor: 4, aggroRange: 108, atkRange: 32, critChance: 0.32, upgradeCost: 130, desc: '强化剑术，32% 概率触发 2 倍黄金暴击斩击，复活更快。' },
+      { hp: 360, dmg: 52, atkSpeed: 0.70, armor: 7, aggroRange: 118, atkRange: 34, critChance: 0.48, upgradeCost: 0,   desc: '宗师级骷髅剑士，48% 致命暴击，斩杀圣骑士利器。' }
     ]
   },
   axeman: {
-    id: 'axeman', name: '骷髅斧手', icon: '🪓', role: '重甲前排 / 嘲讽', color: '#fb923c', cost: 80,
+    id: 'axeman', name: '骷髅斧手', icon: '🪓', role: '重甲前排 / 嘲讽', color: '#fb923c', cost: 75,
     levels: [
-      { hp: 285, dmg: 18, atkSpeed: 1.15, armor: 6,  aggroRange: 108, atkRange: 32, tauntRadius: 90,  upgradeCost: 95,  desc: '重甲护身，自动嘲讽 90 码内英雄攻击自己。' },
-      { hp: 420, dmg: 27, atkSpeed: 1.08, armor: 10, aggroRange: 118, atkRange: 34, tauntRadius: 120, upgradeCost: 145, desc: '大幅提升护甲与血量，嘲讽范围扩大至 120 码。' },
-      { hp: 600, dmg: 40, atkSpeed: 1.00, armor: 15, aggroRange: 128, atkRange: 36, tauntRadius: 150, upgradeCost: 0,   desc: '不朽骸骨壁垒，150 码强力群嘲，死锁防线。' }
+      { hp: 300, dmg: 18, atkSpeed: 1.15, armor: 6,  aggroRange: 108, atkRange: 32, tauntRadius: 95,  upgradeCost: 95,  desc: '重甲护身，自动嘲讽 95 码内英雄攻击自己。' },
+      { hp: 440, dmg: 28, atkSpeed: 1.08, armor: 10, aggroRange: 118, atkRange: 34, tauntRadius: 125, upgradeCost: 145, desc: '大幅提升护甲与血量，嘲讽范围扩大至 125 码，复活更快。' },
+      { hp: 620, dmg: 42, atkSpeed: 1.00, armor: 15, aggroRange: 128, atkRange: 36, tauntRadius: 155, upgradeCost: 0,   desc: '不朽骸骨壁垒，155 码强力群嘲，死锁防线。' }
     ]
   },
   archer: {
     id: 'archer', name: '骷髅弓箭手', icon: '🏹', role: '远程支援 / 爆炸箭', color: '#f87171', cost: 70,
     levels: [
-      { hp: 115, dmg: 20, atkSpeed: 1.02, armor: 1, aggroRange: 220, atkRange: 220, splashRadius: 0,  fire: false, upgradeCost: 95,  desc: '越过石墙与高台远程射击，精准打击敌军。' },
-      { hp: 155, dmg: 29, atkSpeed: 0.96, armor: 2, aggroRange: 240, atkRange: 240, splashRadius: 58, fire: true,  upgradeCost: 150, desc: '解锁【火焰爆炸箭】，命中造成范围火焰溅射与灼烧！' },
-      { hp: 210, dmg: 44, atkSpeed: 0.88, armor: 3, aggroRange: 265, atkRange: 265, splashRadius: 78, fire: true,  upgradeCost: 0,   desc: '地狱火雨箭，超大范围烈焰爆炸，成片清剿敌群。' }
+      { hp: 115, dmg: 20, atkSpeed: 1.02, armor: 1, aggroRange: 220, atkRange: 220, splashRadius: 0,  fire: false, burnDps: 0,  upgradeCost: 95,  desc: '越过石墙与高台远程射击，精准打击敌军。' },
+      { hp: 155, dmg: 28, atkSpeed: 0.96, armor: 2, aggroRange: 240, atkRange: 240, splashRadius: 56, fire: true,  burnDps: 8,  upgradeCost: 150, desc: '解锁【火焰爆炸箭】，主目标全伤 + 范围 70% 溅射与灼烧！' },
+      { hp: 215, dmg: 42, atkSpeed: 0.88, armor: 3, aggroRange: 265, atkRange: 265, splashRadius: 74, fire: true,  burnDps: 12, upgradeCost: 0,   desc: '地狱火雨箭，大范围烈焰溅射与高额灼烧，成片清剿敌群。' }
     ]
   }
 };
@@ -37,9 +37,9 @@ export const SKELETON_TYPES = {
 export const ENEMY_TYPES = {
   warrior: { name: '人类战士', color: '#94a3b8', accent: '#cbd5e1', hp: 115, dmg: 14, atkSpeed: 1.05, speed: 46, range: 28, armor: 2, gold: 14, score: 25, radius: 13 },
   rogue:   { name: '疾风游侠', color: '#22c55e', accent: '#86efac', hp: 84,  dmg: 13, atkSpeed: 0.78, speed: 74, range: 26, armor: 0, gold: 15, score: 30, radius: 11 },
-  mage:    { name: '蓝袍法师', color: '#2563eb', accent: '#60a5fa', hp: 92,  dmg: 20, atkSpeed: 1.45, speed: 42, range: 145, armor: 1, gold: 20, score: 45, radius: 12, ranged: true },
+  mage:    { name: '蓝袍法师', color: '#2563eb', accent: '#60a5fa', hp: 92,  dmg: 19, atkSpeed: 1.48, speed: 42, range: 145, armor: 1, gold: 20, score: 45, radius: 12, ranged: true },
   cleric:  { name: '圣光牧师', color: '#eab308', accent: '#fef08a', hp: 132, dmg: 10, atkSpeed: 1.40, speed: 44, range: 110, armor: 2, gold: 24, score: 55, radius: 12, healer: true },
-  paladin: { name: '圣骑士首领', color: '#f59e0b', accent: '#fde68a', hp: 620, dmg: 32, atkSpeed: 1.20, speed: 36, range: 34, armor: 7, gold: 90, score: 250, radius: 18, boss: true }
+  paladin: { name: '圣骑士首领', color: '#f59e0b', accent: '#fde68a', hp: 620, dmg: 31, atkSpeed: 1.22, speed: 36, range: 34, armor: 7, gold: 90, score: 250, radius: 18, boss: true }
 };
 
 export const WAVES = [
@@ -66,7 +66,7 @@ export const WAVES = [
 ];
 
 export const SARCOPHAGUS_LEVELS = [
-  { radius: 125, dps: 28, duration: 6.5, maxCd: 16, slow: 0.35, upgradeCost: 90,  desc: '开启古代石棺释放 125 码剧毒瘴气，无视护甲持续灼蚀并减速 35%。' },
-  { radius: 148, dps: 42, duration: 7.5, maxCd: 13, slow: 0.42, upgradeCost: 140, desc: '强化瘟疫瘴气：范围扩大至 148 码，剧毒伤害与减速显著增强，冷却缩短至 13 秒。' },
-  { radius: 172, dps: 62, duration: 8.5, maxCd: 10, slow: 0.50, upgradeCost: 0,   desc: '深渊死疫石棺：172 码超大范围剧毒云雾，50% 强力减速，冷却仅 10 秒！' }
+  { radius: 120, dps: 22, duration: 6.0, maxCd: 18, slow: 0.30, upgradeCost: 100, desc: '开启古代石棺释放 120 码剧毒瘴气，无视护甲持续灼蚀并减速 30%。' },
+  { radius: 142, dps: 33, duration: 6.5, maxCd: 15, slow: 0.36, upgradeCost: 155, desc: '强化瘟疫瘴气：范围扩大至 142 码，剧毒伤害与减速增强，冷却缩短至 15 秒。' },
+  { radius: 165, dps: 46, duration: 7.0, maxCd: 12, slow: 0.42, upgradeCost: 0,   desc: '深渊死疫石棺：165 码超大范围剧毒云雾，42% 强力减速，冷却仅 12 秒！' }
 ];

@@ -187,7 +187,7 @@ export function triggerSarcophagus(id) {
     x: sarc.x,
     y: sarc.y,
     radius: stats.radius,
-    dps: stats.dps + game.state.wave * 2.5,
+    dps: stats.dps + game.state.wave * 1.6,
     slow: stats.slow,
     life: stats.duration,
     maxLife: stats.duration
@@ -273,6 +273,7 @@ export function upgradeSkeleton(slotId) {
   const next = def.levels[u.level - 1];
   const hpDiff = next.hp - u.maxHp;
   u.maxHp = next.hp;
+  u.respawnDuration = u.level === 3 ? 7.0 : 8.5;
   if (!u.dead) u.hp = Math.min(u.maxHp, u.hp + hpDiff + 40);
 
   sfx.play('revive');
@@ -316,7 +317,7 @@ export function dismissSkeleton(slotId) {
 export function repairGate(gateId) {
   const gate = game.state.gates[gateId];
   if (!gate || gate.hp >= gate.maxHp) return;
-  const cost = Math.max(25, Math.round((1 - gate.hp / gate.maxHp) * 120));
+  const cost = Math.max(25, Math.round((1 - gate.hp / gate.maxHp) * 100));
   if (game.state.gold < cost) { showToast('金币不足！'); return; }
   game.state.gold -= cost;
   gate.hp = gate.maxHp;

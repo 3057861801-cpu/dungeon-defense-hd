@@ -1,0 +1,155 @@
+:root {
+  --bg-dark: #0c0e13;
+  --panel-bg: #151821;
+  --panel-border: #2c3342;
+  --gold: #f5c542;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-dark);
+  color: #e5e7eb;
+  font-family: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+.font-title {
+  font-family: 'Cinzel', 'Noto Sans SC', serif;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #10131a; }
+::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+
+.btn-fantasy {
+  background: linear-gradient(180deg, #2d3444 0%, #1b202a 100%);
+  border: 1px solid #4b5563;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 3px 6px rgba(0,0,0,0.45);
+  transition: all 0.14s ease;
+}
+.btn-fantasy:hover:not(:disabled) {
+  background: linear-gradient(180deg, #3b4356 0%, #242a37 100%);
+  border-color: #9ca3af;
+  transform: translateY(-1px);
+}
+.btn-fantasy:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+}
+.btn-fantasy:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.55);
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+  border: 1px solid #fbbf24;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 3px 8px rgba(217,119,6,0.35);
+}
+.btn-gold:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+}
+
+.btn-emerald {
+  background: linear-gradient(180deg, #059669 0%, #065f46 100%);
+  border: 1px solid #34d399;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 8px rgba(16,185,129,0.3);
+}
+.btn-emerald:hover:not(:disabled) {
+  background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+}
+
+.btn-crimson {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border: 1px solid #f87171;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 8px rgba(220,38,38,0.3);
+}
+.btn-crimson:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+}
+
+.btn-royal {
+  background: linear-gradient(180deg, #6d28d9 0%, #4c1d95 100%);
+  border: 1px solid #a78bfa;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 10px rgba(109,40,217,0.4);
+}
+.btn-royal:hover:not(:disabled) {
+  background: linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%);
+}
+
+.btn-blood {
+  background: linear-gradient(180deg, #be123c 0%, #7f1d1d 100%);
+  border: 1px solid #fb7185;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 10px rgba(190,18,60,0.45);
+}
+.btn-blood:hover:not(:disabled) {
+  background: linear-gradient(180deg, #e11d48 0%, #991b1b 100%);
+}
+
+.btn-toxic {
+  background: linear-gradient(180deg, #0f766e 0%, #134e4a 100%);
+  border: 1px solid #2dd4bf;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 3px 10px rgba(15,118,110,0.45);
+}
+.btn-toxic:hover:not(:disabled) {
+  background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+}
+
+.stone-panel {
+  background: linear-gradient(180deg, #1a1e28 0%, #11141c 100%);
+  border-color: #2f3747;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 16px rgba(0,0,0,0.65);
+}
+
+.map-card {
+  background: linear-gradient(180deg, #1f2431 0%, #141822 100%);
+  border: 1px solid #353e52;
+  transition: all 0.18s ease;
+}
+.map-card:hover:not(.locked) {
+  border-color: #f59e0b;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.18);
+}
+.map-card.selected {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35), 0 8px 24px rgba(245, 158, 11, 0.25);
+}
+.map-card.locked {
+  opacity: 0.58;
+  filter: grayscale(0.55);
+  cursor: not-allowed;
+}
+
+.skill-btn {
+  position: relative;
+  overflow: hidden;
+}
+.skill-cd-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 16, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  color: #f3f4f6;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}

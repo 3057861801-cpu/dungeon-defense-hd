@@ -584,7 +584,10 @@ export const DarkDungeonModels = {
   drawHero(c, e, time, slowActive) {
     c.save();
     const sc = e.boss ? 1.38 : 1.0;
-    const bob = Math.sin(time * 10 + (e.x + e.y) * 0.05) * 1.8;
+    const phase = (e.x + e.y) * 0.06;
+    const stride = Math.sin(time * 11 + phase) * 3.4;
+    const bob = Math.abs(Math.sin(time * 11 + phase)) * -2.2;
+    const facing = e.facing || 1;
 
     // Slowed dark-frost ground rune
     if (slowActive) {
@@ -606,91 +609,233 @@ export const DarkDungeonModels = {
 
     // Paladin Boss Golden Aura
     if (e.boss) {
-      c.strokeStyle = `rgba(251, 191, 36, ${0.45 + Math.sin(time * 5) * 0.25})`;
-      c.lineWidth = 2.4;
+      c.strokeStyle = `rgba(251, 191, 36, ${0.48 + Math.sin(time * 5) * 0.25})`;
+      c.lineWidth = 2.6;
       c.beginPath();
-      c.ellipse(0, 11 * sc, 18 * sc, 8 * sc, 0, 0, Math.PI * 2);
+      c.ellipse(0, 12 * sc, 19 * sc, 8.5 * sc, 0, 0, Math.PI * 2);
       c.stroke();
     }
 
     // Ground shadow
-    c.fillStyle = 'rgba(0,0,0,0.52)';
+    c.fillStyle = 'rgba(0,0,0,0.55)';
     c.beginPath();
-    c.ellipse(0, 11 * sc, 11 * sc, 4.8 * sc, 0, 0, Math.PI * 2);
+    c.ellipse(0, 12 * sc, 11.5 * sc, 5 * sc, 0, 0, Math.PI * 2);
     c.fill();
 
-    c.translate(0, bob);
-    c.scale(sc, sc);
-
+    c.scale(sc * facing, sc);
     const flash = e.hitFlash > 0;
 
+    // Articulated walking legs / boots (shared foundation for non-robed heroes)
+    if (e.typeKey !== 'mage' && e.typeKey !== 'cleric') {
+      const bootCol = e.typeKey === 'paladin' ? '#94a3b8' : (e.typeKey === 'rogue' ? '#292524' : '#334155');
+      c.strokeStyle = bootCol;
+      c.lineWidth = 3.2;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(-3.2, 4 + bob); c.lineTo(-4.2 - stride * 0.6, 11);
+      c.moveTo(3.2, 4 + bob);  c.lineTo(4.2 + stride * 0.6, 11);
+      c.stroke();
+    }
+
+    c.translate(0, bob);
+
     if (e.typeKey === 'paladin') {
-      // Royal flowing cape
-      c.fillStyle = '#991b1b';
-      c.beginPath(); c.moveTo(-7, -8); c.lineTo(-12, 10); c.lineTo(12, 10); c.lineTo(7, -8); c.closePath(); c.fill();
-      // Ornate silver-gold plate
+      // Billowing royal crimson cape with gold hem
+      c.fillStyle = '#7f1d1d';
+      c.beginPath();
+      c.moveTo(-8, -8); c.quadraticCurveTo(-15, 2, -13 - stride * 0.3, 11);
+      c.lineTo(12 - stride * 0.2, 11); c.quadraticCurveTo(13, 2, 8, -8);
+      c.closePath(); c.fill();
+      c.strokeStyle = '#f59e0b'; c.lineWidth = 1.2; c.stroke();
+
+      // Articulated Silver-Gold Plate Breastplate
+      const pGrad = c.createLinearGradient(-8, -9, 8, 8);
+      pGrad.addColorStop(0, flash ? '#ffffff' : '#f1f5f9');
+      pGrad.addColorStop(0.55, flash ? '#ffffff' : '#94a3b8');
+      pGrad.addColorStop(1, flash ? '#ffffff' : '#475569');
+      c.fillStyle = pGrad;
+      c.beginPath(); c.roundRect(-8.5, -8.5, 17, 15.5, 3); c.fill();
+      c.strokeStyle = '#f59e0b'; c.lineWidth = 1.6; c.stroke();
+
+      // Golden Sun-Cross Chest Emblem
+      c.strokeStyle = '#fde047'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(0, -5); c.lineTo(0, 3); c.moveTo(-3.5, -1.5); c.lineTo(3.5, -1.5); c.stroke();
+
+      // Broad Gilded Pauldrons
       c.fillStyle = flash ? '#ffffff' : '#cbd5e1';
-      c.beginPath(); c.roundRect(-8, -8, 16, 16, 3); c.fill();
-      c.strokeStyle = '#f59e0b'; c.lineWidth = 1.8; c.stroke();
-      // Plumed Greathelm
+      c.strokeStyle = '#d97706'; c.lineWidth = 1.3;
+      c.beginPath(); c.ellipse(-9.5, -6, 4.2, 3.2, -0.3, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(9.5, -6, 4.2, 3.2, 0.3, 0, Math.PI * 2); c.fill(); c.stroke();
+
+      // Winged / Plumed Greathelm
       c.fillStyle = flash ? '#ffffff' : '#e2e8f0';
-      c.beginPath(); c.arc(0, -13, 6.5, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#ef4444'; // Red plume
-      c.beginPath(); c.arc(0, -20, 4, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#1e293b'; c.fillRect(-4, -14, 8, 2); // Visor slit
-      // Radiant Greatsword
-      c.strokeStyle = '#fde047'; c.lineWidth = 3.2;
-      c.beginPath(); c.moveTo(9, 5); c.lineTo(15, -16); c.stroke();
+      c.beginPath(); c.arc(0, -13.5, 6.8, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#f59e0b'; c.lineWidth = 1.2; c.stroke();
+      // Flowing Crimson Crest Plume
+      c.fillStyle = '#dc2626';
+      c.beginPath();
+      c.moveTo(-2, -20); c.quadraticCurveTo(-7, -25, -11, -18);
+      c.quadraticCurveTo(-5, -19, 1, -19); c.closePath(); c.fill();
+      // Helmet Visor T-Slit with golden glint
+      c.fillStyle = '#0f172a';
+      c.fillRect(-4.5, -14.5, 9, 2.2);
+      c.fillRect(-1, -14.5, 2, 4.5);
+
+      // Ornate Golden Tower Shield (left)
+      c.fillStyle = '#1e293b';
+      c.beginPath();
+      c.moveTo(-13, -6); c.lineTo(-5, -6); c.lineTo(-5, 5); c.lineTo(-9, 9.5); c.lineTo(-13, 5);
+      c.closePath(); c.fill();
+      c.strokeStyle = '#fbbf24'; c.lineWidth = 1.5; c.stroke();
+      c.strokeStyle = '#f59e0b'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-9, -3.5); c.lineTo(-9, 6); c.moveTo(-11.5, 0.5); c.lineTo(-6.5, 0.5); c.stroke();
+
+      // Radiant Greatsword with Crossguard (right)
+      c.save();
+      c.translate(10, 2);
+      c.rotate(0.18 + Math.sin(time * 6 + phase) * 0.08);
+      c.strokeStyle = '#fef08a'; c.lineWidth = 3.4;
+      c.beginPath(); c.moveTo(0, 2); c.lineTo(6, -20); c.stroke();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(0.5, 0); c.lineTo(5.8, -19); c.stroke();
+      c.strokeStyle = '#d97706'; c.lineWidth = 2.4;
+      c.beginPath(); c.moveTo(-3.5, 1.5); c.lineTo(4.5, 3.5); c.stroke();
+      c.restore();
     } else if (e.typeKey === 'mage') {
-      // Deep indigo gothic robe with gold trim
-      c.fillStyle = flash ? '#ffffff' : '#1e3a8a';
-      c.beginPath(); c.moveTo(-8, 10); c.lineTo(-5, -9); c.lineTo(5, -9); c.lineTo(8, 10); c.closePath(); c.fill();
+      // Layered Indigo Gothic Robe with Gold Arcane Trim
+      const rGrad = c.createLinearGradient(-8, -9, 8, 11);
+      rGrad.addColorStop(0, flash ? '#ffffff' : '#1d4ed8');
+      rGrad.addColorStop(1, flash ? '#ffffff' : '#172554');
+      c.fillStyle = rGrad;
+      c.beginPath();
+      c.moveTo(-8.5, 11); c.lineTo(-5.5, -8.5); c.lineTo(5.5, -8.5); c.lineTo(8.5, 11);
+      c.closePath(); c.fill();
       c.strokeStyle = '#fbbf24'; c.lineWidth = 1.2; c.stroke();
-      // Pointed wizard hood
-      c.fillStyle = flash ? '#ffffff' : '#1d4ed8';
-      c.beginPath(); c.moveTo(-6, -10); c.lineTo(0, -23); c.lineTo(6, -10); c.closePath(); c.fill();
-      // Arcane Staff
-      c.strokeStyle = '#78350f'; c.lineWidth = 2.2;
-      c.beginPath(); c.moveTo(8, 10); c.lineTo(10, -14); c.stroke();
-      c.fillStyle = '#60a5fa';
-      c.beginPath(); c.arc(10, -15, 3.5, 0, Math.PI * 2); c.fill();
+      // Center arcane sash
+      c.fillStyle = '#312e81';
+      c.fillRect(-2.2, -7, 4.4, 17);
+
+      // Shoulder Mantle
+      c.fillStyle = flash ? '#ffffff' : '#1e40af';
+      c.beginPath(); c.ellipse(0, -7, 8, 3.5, 0, 0, Math.PI * 2); c.fill();
+
+      // Shadowed Face & Glowing Cyan Eyes
+      c.fillStyle = '#0f172a';
+      c.beginPath(); c.arc(0, -11.5, 4.6, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#38bdf8';
+      c.fillRect(-2.5, -12, 1.6, 1.4);
+      c.fillRect(1.0, -12, 1.6, 1.4);
+
+      // Pointed Wizard Hat / Hood with Brim
+      c.fillStyle = flash ? '#ffffff' : '#1e3a8a';
+      c.beginPath(); c.ellipse(0, -13.5, 8.5, 2.5, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.moveTo(-6, -13.5); c.lineTo(-1, -26); c.lineTo(6, -13.5); c.closePath(); c.fill();
+      c.strokeStyle = '#fbbf24'; c.lineWidth = 1; c.stroke();
+
+      // Gnarled Arcane Staff + Pulsing Crystal
+      c.strokeStyle = '#78350f'; c.lineWidth = 2.3;
+      c.beginPath(); c.moveTo(8, 10); c.lineTo(10.5, -15); c.stroke();
+      const orbPulse = 3.2 + Math.sin(time * 8 + phase) * 0.9;
+      c.fillStyle = 'rgba(96, 165, 250, 0.35)';
+      c.beginPath(); c.arc(10.5, -16.5, orbPulse + 3, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#93c5fd';
+      c.beginPath(); c.arc(10.5, -16.5, orbPulse, 0, Math.PI * 2); c.fill();
     } else if (e.typeKey === 'cleric') {
-      // Ivory & gold vestments
+      // Ivory & Gold Layered Vestments
       c.fillStyle = flash ? '#ffffff' : '#fef3c7';
-      c.beginPath(); c.moveTo(-7, 10); c.lineTo(-5, -8); c.lineTo(5, -8); c.lineTo(7, 10); c.closePath(); c.fill();
-      c.strokeStyle = '#d97706'; c.lineWidth = 1.5; c.stroke();
-      // Mitre hood
-      c.fillStyle = '#f59e0b';
-      c.beginPath(); c.moveTo(-5, -10); c.lineTo(0, -20); c.lineTo(5, -10); c.closePath(); c.fill();
-      // Radiant Censer/Mace
-      c.strokeStyle = '#b45309'; c.lineWidth = 2;
-      c.beginPath(); c.moveTo(7, 4); c.lineTo(11, -10); c.stroke();
+      c.beginPath();
+      c.moveTo(-8, 11); c.lineTo(-5.5, -8.5); c.lineTo(5.5, -8.5); c.lineTo(8, 11);
+      c.closePath(); c.fill();
+      c.strokeStyle = '#d97706'; c.lineWidth = 1.4; c.stroke();
+      // Crimson-Gold Vestment Stole
+      c.fillStyle = '#b45309';
+      c.fillRect(-2, -8, 4, 18);
       c.fillStyle = '#fde047';
-      c.beginPath(); c.arc(11, -11, 3.5, 0, Math.PI * 2); c.fill();
+      c.fillRect(-0.8, -6, 1.6, 14);
+
+      // Head & Golden Bishop Mitre
+      c.fillStyle = '#fde68a';
+      c.beginPath(); c.arc(0, -11.5, 4.4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = flash ? '#ffffff' : '#f59e0b';
+      c.beginPath(); c.moveTo(-5.2, -12.5); c.lineTo(0, -23); c.lineTo(5.2, -12.5); c.closePath(); c.fill();
+      c.strokeStyle = '#fef08a'; c.lineWidth = 1.1; c.stroke();
+
+      // Holy Relic Tome (left)
+      c.fillStyle = '#7c2d12';
+      c.fillRect(-9.5, -3, 5, 6.5);
+      c.strokeStyle = '#fbbf24'; c.lineWidth = 1; c.strokeRect(-9.5, -3, 5, 6.5);
+
+      // Radiant Golden Censer / Mace (right)
+      c.strokeStyle = '#b45309'; c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(7.5, 5); c.lineTo(11.5, -11); c.stroke();
+      c.fillStyle = 'rgba(253, 224, 71, 0.32)';
+      c.beginPath(); c.arc(11.5, -12.5, 6.5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fde047';
+      c.beginPath(); c.arc(11.5, -12.5, 3.6, 0, Math.PI * 2); c.fill();
     } else if (e.typeKey === 'rogue') {
-      // Dark forest hooded cloak
+      // Fluttering Ranger Scarf & Quiver
+      c.fillStyle = '#78350f';
+      c.fillRect(-8, -10, 3.5, 9);
+      c.strokeStyle = '#15803d'; c.lineWidth = 2.6;
+      c.beginPath(); c.moveTo(-4, -8); c.quadraticCurveTo(-11, -6, -12 - stride * 0.4, -2); c.stroke();
+
+      // Dark Forest Tunic with Leather Bandolier
       c.fillStyle = flash ? '#ffffff' : '#14532d';
-      c.beginPath(); c.roundRect(-6, -8, 12, 16, 3); c.fill();
-      c.fillStyle = '#166534';
-      c.beginPath(); c.arc(0, -12, 5.5, 0, Math.PI * 2); c.fill();
-      // Bow
-      c.strokeStyle = '#a16207'; c.lineWidth = 2;
-      c.beginPath(); c.arc(6, -1, 7, -1.2, 1.2); c.stroke();
+      c.beginPath(); c.roundRect(-6, -8, 12, 14.5, 3); c.fill();
+      c.strokeStyle = '#78350f'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(-5, -7); c.lineTo(5, 5); c.stroke();
+
+      // Hooded Head with Shadowed Eyes
+      c.fillStyle = flash ? '#ffffff' : '#166534';
+      c.beginPath(); c.arc(0, -12, 5.6, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#052e16';
+      c.beginPath(); c.arc(1.2, -11.5, 3.4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#86efac';
+      c.fillRect(0.2, -12.2, 1.4, 1.2);
+      c.fillRect(2.4, -12.2, 1.4, 1.2);
+
+      // Recurve Longbow with Bowstring & Arrow
+      c.strokeStyle = '#a16207'; c.lineWidth = 2.2;
+      c.beginPath(); c.arc(6.5, -1, 7.5, -1.25, 1.25); c.stroke();
+      c.strokeStyle = 'rgba(229,231,235,0.65)'; c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(9, -8); c.lineTo(9, 6); c.stroke();
+      c.strokeStyle = '#e5e7eb'; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(4, -1); c.lineTo(15, -1); c.stroke();
     } else {
-      // Warrior: chainmail tunic, steel visored helm, kite shield, broadsword
-      c.fillStyle = flash ? '#ffffff' : '#475569';
-      c.beginPath(); c.roundRect(-6.5, -8, 13, 15, 2); c.fill();
-      // Steel visored helm
+      // Warrior: Steel Plate Breastplate, Belt, Pauldrons, Barbute Helm, Kite Shield, Broadsword
+      const wGrad = c.createLinearGradient(-7, -8, 7, 7);
+      wGrad.addColorStop(0, flash ? '#ffffff' : '#64748b');
+      wGrad.addColorStop(1, flash ? '#ffffff' : '#334155');
+      c.fillStyle = wGrad;
+      c.beginPath(); c.roundRect(-6.8, -8, 13.6, 14.5, 2.5); c.fill();
+      // Leather waist belt & brass buckle
+      c.fillStyle = '#451a03'; c.fillRect(-6.8, 2.5, 13.6, 2.6);
+      c.fillStyle = '#f59e0b'; c.fillRect(-1.5, 2.5, 3, 2.6);
+
+      // Steel Pauldrons
       c.fillStyle = flash ? '#ffffff' : '#94a3b8';
-      c.beginPath(); c.arc(0, -12, 5.8, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#0f172a'; c.fillRect(-3.5, -13, 7, 1.8);
-      // Battered kite shield
-      c.fillStyle = '#334155';
-      c.beginPath(); c.moveTo(-10, -5); c.lineTo(-3, -5); c.lineTo(-3, 4); c.lineTo(-6.5, 9); c.lineTo(-10, 4); c.closePath(); c.fill();
-      c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.2; c.stroke();
-      // Broadsword
-      c.strokeStyle = '#e2e8f0'; c.lineWidth = 2.4;
-      c.beginPath(); c.moveTo(7, 3); c.lineTo(12, -10); c.stroke();
+      c.beginPath(); c.ellipse(-7.5, -5.5, 3.2, 2.5, -0.25, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(7.5, -5.5, 3.2, 2.5, 0.25, 0, Math.PI * 2); c.fill();
+
+      // Steel Visored Helm with Metallic Specular
+      c.fillStyle = flash ? '#ffffff' : '#94a3b8';
+      c.beginPath(); c.arc(0, -12.2, 5.8, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.35)';
+      c.beginPath(); c.arc(-1.8, -14.5, 1.8, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#0f172a'; c.fillRect(-3.6, -13.2, 7.2, 1.9);
+
+      // Steel-Rimmed Kite Shield with Heraldic Chevron
+      c.fillStyle = '#1e293b';
+      c.beginPath(); c.moveTo(-11, -5.5); c.lineTo(-3.5, -5.5); c.lineTo(-3.5, 4); c.lineTo(-7.2, 9); c.lineTo(-11, 4); c.closePath(); c.fill();
+      c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.3; c.stroke();
+      c.strokeStyle = '#38bdf8'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-9.5, -1); c.lineTo(-7.2, 2.5); c.lineTo(-5, -1); c.stroke();
+
+      // Forged Broadsword with Brass Crossguard
+      c.strokeStyle = '#e2e8f0'; c.lineWidth = 2.6;
+      c.beginPath(); c.moveTo(7.5, 3.5); c.lineTo(13, -11.5); c.stroke();
+      c.strokeStyle = '#d97706'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(5.5, 2.2); c.lineTo(10.5, 4.2); c.stroke();
     }
 
     c.restore();

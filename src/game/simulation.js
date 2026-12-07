@@ -476,6 +476,7 @@ export function updateGame(dt) {
       const u = e.targetUnit;
       const dx = u.x - e.x, dy = u.y - e.y;
       const dist = Math.hypot(dx, dy);
+      if (Math.abs(dx) > 1) e.facing = dx >= 0 ? 1 : -1;
       if (dist <= e.range + 10) {
         if (e.atkCooldown <= 0) {
           e.atkCooldown = e.atkSpeed * enemyAtkCdMult;
@@ -585,6 +586,7 @@ export function updateGame(dt) {
 
     const dx = wp.x - e.x, dy = wp.y - e.y;
     const dist = Math.hypot(dx, dy);
+    if (Math.abs(dx) > 1) e.facing = dx >= 0 ? 1 : -1;
     if (dist < 10) {
       e.wpIdx++;
     } else {

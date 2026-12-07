@@ -244,6 +244,14 @@ export function renderStaticMap(mapId) {
     bgCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
     bgCtx.lineWidth = 2;
     bgCtx.beginPath(); bgCtx.arc(0, 0, 56, 0, Math.PI * 2); bgCtx.stroke();
+    // Carved rune spokes around portal dais
+    for (let i = 0; i < 12; i++) {
+      const ang = (Math.PI * 2 * i) / 12;
+      bgCtx.beginPath();
+      bgCtx.moveTo(Math.cos(ang) * 56, Math.sin(ang) * 56);
+      bgCtx.lineTo(Math.cos(ang) * 72, Math.sin(ang) * 72);
+      bgCtx.stroke();
+    }
     // Stone portal frame
     bgCtx.fillStyle = '#1e293b';
     bgCtx.beginPath(); bgCtx.arc(0, 0, 44, 0, Math.PI * 2); bgCtx.fill();
@@ -252,11 +260,27 @@ export function renderStaticMap(mapId) {
     bgCtx.stroke();
     bgCtx.restore();
 
+    // Glowing Astral Ley-Lines connecting the 3 Sarcophagi to the Portal Dais
+    bgCtx.save();
+    bgCtx.strokeStyle = 'rgba(45, 212, 191, 0.22)';
+    bgCtx.lineWidth = 2;
+    bgCtx.setLineDash([6, 5]);
+    (map.sarcophagi || []).forEach(s => {
+      bgCtx.beginPath();
+      bgCtx.moveTo(s.x, s.y);
+      bgCtx.lineTo(865, 325);
+      bgCtx.stroke();
+    });
+    bgCtx.setLineDash([]);
+    bgCtx.restore();
+
     // Three West Entry Stone Thresholds (NW, Mid-W, SW)
     [86, 283, 480].forEach(sy => {
       for (let i = 0; i < 4; i++) {
-        bgCtx.fillStyle = i % 2 === 0 ? '#2b3b4a' : '#1f2c38';
+        bgCtx.fillStyle = i % 2 === 0 ? '#2f4152' : '#21303d';
         bgCtx.fillRect(i * 10, sy, 10, 84);
+        bgCtx.fillStyle = 'rgba(255,255,255,0.06)';
+        bgCtx.fillRect(i * 10, sy, 3, 84);
         bgCtx.strokeStyle = 'rgba(0,0,0,0.65)';
         bgCtx.lineWidth = 1.2;
         bgCtx.strokeRect(i * 10, sy, 10, 84);
@@ -264,18 +288,39 @@ export function renderStaticMap(mapId) {
     });
 
     // 2.5D Slate-Teal Crypt Walls
-    drawWalls(map.walls, '#16212b', '#26394a');
+    drawWalls(map.walls, '#15202b', '#283d4f', '#38bdf8');
   }
 
-  // Draw iron wall braziers at torch locations
+  // Draw ornate 2.5D iron wall braziers with ember beds at torch locations
+  const emberCol = mapId === 'king' ? '#6b21a8' : (mapId === 'bloodorb' ? '#9f1239' : (mapId === 'portal' ? '#0f766e' : '#9a3412'));
   map.torches.forEach(t => {
+    // Ground shadow
+    bgCtx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    bgCtx.beginPath();
+    bgCtx.ellipse(t.x + 2, t.y + 4, 10, 7, 0, 0, Math.PI * 2);
+    bgCtx.fill();
+
+    // Iron brazier outer bowl
     bgCtx.fillStyle = '#18181b';
     bgCtx.beginPath();
-    bgCtx.arc(t.x, t.y, 7, 0, Math.PI * 2);
+    bgCtx.arc(t.x, t.y, 9, 0, Math.PI * 2);
     bgCtx.fill();
     bgCtx.strokeStyle = '#52525b';
-    bgCtx.lineWidth = 1.8;
+    bgCtx.lineWidth = 2;
     bgCtx.stroke();
+
+    // Glowing coal/ember bed inside bowl
+    bgCtx.fillStyle = emberCol;
+    bgCtx.beginPath();
+    bgCtx.arc(t.x, t.y, 5.5, 0, Math.PI * 2);
+    bgCtx.fill();
+
+    // 4 Iron rivets on rim
+    bgCtx.fillStyle = '#a1a1aa';
+    for (let r = 0; r < 4; r++) {
+      const ang = (Math.PI / 2) * r + Math.PI / 4;
+      bgCtx.fillRect(t.x + Math.cos(ang) * 7.5 - 1, t.y + Math.sin(ang) * 7.5 - 1, 2, 2);
+    }
   });
 }
 
@@ -287,26 +332,50 @@ function drawRoad(path, borderCol, fillCol, stoneCol) {
     bgCtx.beginPath();
     path.forEach((p, i) => (i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y)));
   };
+
+  // Outer carved stone curb shadow
+  trace();
+  bgCtx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+  bgCtx.lineWidth = 82;
+  bgCtx.stroke();
+
+  // Curb stone trim
   trace();
   bgCtx.strokeStyle = borderCol;
   bgCtx.lineWidth = 76;
   bgCtx.stroke();
 
+  // Recessed cobblestone road bed
   trace();
   bgCtx.strokeStyle = fillCol;
-  bgCtx.lineWidth = 66;
+  bgCtx.lineWidth = 64;
   bgCtx.stroke();
 
-  bgCtx.fillStyle = stoneCol;
+  // Subtle center worn trail
+  trace();
+  bgCtx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+  bgCtx.lineWidth = 26;
+  bgCtx.stroke();
+
+  // Varied bevel-lit cobblestones along the road
   for (let i = 0; i < path.length - 1; i++) {
     const a = path[i], b = path[i + 1];
     const dist = Math.hypot(b.x - a.x, b.y - a.y);
-    const steps = Math.max(1, Math.floor(dist / 22));
+    const steps = Math.max(1, Math.floor(dist / 18));
     for (let s = 0; s < steps; s++) {
       const t = s / steps;
-      const cx = a.x + (b.x - a.x) * t + (((i * 13 + s * 7) % 24) - 12);
-      const cy = a.y + (b.y - a.y) * t + (((i * 17 + s * 11) % 24) - 12);
-      bgCtx.fillRect(cx - 6, cy - 4, 12, 8);
+      const hash = (i * 31 + s * 17) % 100;
+      const cx = a.x + (b.x - a.x) * t + (((i * 13 + s * 7) % 34) - 17);
+      const cy = a.y + (b.y - a.y) * t + (((i * 17 + s * 11) % 34) - 17);
+      const w = 10 + (hash % 6);
+      const h = 6 + (hash % 4);
+      bgCtx.fillStyle = stoneCol;
+      bgCtx.fillRect(cx - w / 2, cy - h / 2, w, h);
+      bgCtx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+      bgCtx.fillRect(cx - w / 2, cy - h / 2, w, 1.5);
+      bgCtx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+      bgCtx.lineWidth = 0.9;
+      bgCtx.strokeRect(cx - w / 2, cy - h / 2, w, h);
     }
   }
   bgCtx.restore();
@@ -317,43 +386,85 @@ function drawStoneStairs(x, y, w, steps, lightCol, darkCol) {
   for (let i = 0; i < steps; i++) {
     bgCtx.fillStyle = i % 2 === 0 ? lightCol : darkCol;
     bgCtx.fillRect(x, y + i * sh, w, sh);
-    bgCtx.strokeStyle = 'rgba(0,0,0,0.65)';
-    bgCtx.lineWidth = 1.5;
+    // Beveled step nosing highlight
+    bgCtx.fillStyle = 'rgba(255,255,255,0.1)';
+    bgCtx.fillRect(x, y + i * sh, w, 2);
+    bgCtx.strokeStyle = 'rgba(0,0,0,0.68)';
+    bgCtx.lineWidth = 1.4;
     bgCtx.strokeRect(x, y + i * sh, w, sh);
   }
 }
 
-function drawWalls(walls, frontCol, topCol) {
+function drawWalls(walls, frontCol, topCol, accentCol = 'rgba(255,255,255,0.12)') {
   walls.forEach((w, idx) => {
-    bgCtx.fillStyle = 'rgba(0, 0, 0, 0.62)';
-    bgCtx.fillRect(w.x + 6, w.y + 8, w.w, w.h);
+    const faceH = Math.min(14, Math.max(8, Math.floor(w.h * 0.3)));
+    const topH = Math.max(6, w.h - faceH);
 
-    bgCtx.fillStyle = frontCol;
-    bgCtx.fillRect(w.x, w.y, w.w, w.h);
+    // 1. Soft 2.5D cast ground shadow
+    bgCtx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+    bgCtx.fillRect(w.x + 6, w.y + 9, w.w, w.h);
 
-    bgCtx.fillStyle = topCol;
-    bgCtx.fillRect(w.x, w.y, w.w, Math.max(8, w.h - 10));
+    // 2. Front vertical masonry face (darker shaded)
+    const frontGrad = bgCtx.createLinearGradient(w.x, w.y + topH, w.x, w.y + w.h);
+    frontGrad.addColorStop(0, frontCol);
+    frontGrad.addColorStop(1, '#090b10');
+    bgCtx.fillStyle = frontGrad;
+    bgCtx.fillRect(w.x, w.y + topH, w.w, faceH);
 
-    bgCtx.strokeStyle = 'rgba(8, 10, 15, 0.65)';
+    // 3. Top parapet stone deck (gradient lit from top-left)
+    const topGrad = bgCtx.createLinearGradient(w.x, w.y, w.x, w.y + topH);
+    topGrad.addColorStop(0, topCol);
+    topGrad.addColorStop(1, frontCol);
+    bgCtx.fillStyle = topGrad;
+    bgCtx.fillRect(w.x, w.y, w.w, topH);
+
+    // 4. Staggered running-bond ashlar masonry joints
+    bgCtx.strokeStyle = 'rgba(6, 8, 12, 0.68)';
+    bgCtx.lineWidth = 1.3;
+    let row = 0;
+    for (let by = w.y; by < w.y + w.h; by += 14) {
+      bgCtx.beginPath();
+      bgCtx.moveTo(w.x, by);
+      bgCtx.lineTo(w.x + w.w, by);
+      bgCtx.stroke();
+      const offset = (row % 2) * 14;
+      for (let bx = w.x + offset; bx < w.x + w.w; bx += 28) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(bx, by);
+        bgCtx.lineTo(bx, Math.min(w.y + w.h, by + 14));
+        bgCtx.stroke();
+      }
+      row++;
+    }
+
+    // 5. Crisp parapet rim highlight & front ledge bevel
+    bgCtx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    bgCtx.lineWidth = 1.4;
+    bgCtx.beginPath();
+    bgCtx.moveTo(w.x + 1, w.y + 1);
+    bgCtx.lineTo(w.x + w.w - 1, w.y + 1);
+    bgCtx.stroke();
+
+    bgCtx.strokeStyle = 'rgba(0, 0, 0, 0.78)';
     bgCtx.lineWidth = 1.5;
-    for (let bx = w.x; bx < w.x + w.w; bx += 26) {
-      bgCtx.beginPath(); bgCtx.moveTo(bx, w.y); bgCtx.lineTo(bx, w.y + w.h); bgCtx.stroke();
-    }
-    for (let by = w.y; by < w.y + w.h; by += 18) {
-      bgCtx.beginPath(); bgCtx.moveTo(w.x, by); bgCtx.lineTo(w.x + w.w, by); bgCtx.stroke();
-    }
-    bgCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-    bgCtx.strokeRect(w.x + 1, w.y + 1, w.w - 2, w.h - 2);
+    bgCtx.beginPath();
+    bgCtx.moveTo(w.x, w.y + topH);
+    bgCtx.lineTo(w.x + w.w, w.y + topH);
+    bgCtx.stroke();
 
-    // Subtle decorative skulls & hanging iron chains along wide walls
-    if (w.w >= 140 && idx % 2 === 0) {
+    // Subtle gothic corner rivets & carved skull reliefs on wide walls
+    if (w.w >= 120 && idx % 2 === 0) {
       const sx = w.x + w.w * 0.5;
-      const sy = w.y + w.h - 5;
-      bgCtx.fillStyle = '#9ca3af';
-      bgCtx.beginPath(); bgCtx.arc(sx, sy, 3.2, 0, Math.PI * 2); bgCtx.fill();
-      bgCtx.fillStyle = '#111827';
-      bgCtx.fillRect(sx - 1.5, sy - 0.5, 1, 1);
-      bgCtx.fillRect(sx + 0.5, sy - 0.5, 1, 1);
+      const sy = w.y + topH + faceH * 0.48;
+      bgCtx.fillStyle = '#cbd5e1';
+      bgCtx.beginPath(); bgCtx.arc(sx, sy, 3.6, 0, Math.PI * 2); bgCtx.fill();
+      bgCtx.fillStyle = '#0f172a';
+      bgCtx.fillRect(sx - 1.8, sy - 0.8, 1.2, 1.3);
+      bgCtx.fillRect(sx + 0.6, sy - 0.8, 1.2, 1.3);
+      // Flanking accent studs
+      bgCtx.fillStyle = accentCol;
+      bgCtx.fillRect(sx - 16, sy - 1, 3, 2);
+      bgCtx.fillRect(sx + 13, sy - 1, 3, 2);
     }
   });
 }

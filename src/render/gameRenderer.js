@@ -82,32 +82,56 @@ export function renderGame(ctx) {
     ctx.beginPath(); ctx.arc(135, 125, 36 + pulse, 0, Math.PI * 2); ctx.fill();
   }
 
-  // 3. Flickering Wall Torches
+  // 3. Flickering Wall Torches (Animated Multi-Layer Flames)
   game.state.map.torches.forEach((t, idx) => {
     const flick = Math.sin(game.state.time * 9 + idx * 1.7) * 5;
-    const tGrad = ctx.createRadialGradient(t.x, t.y, 2, t.x, t.y, 38 + flick);
+    const sway = Math.sin(game.state.time * 13 + idx * 2.3) * 1.8;
+    const tGrad = ctx.createRadialGradient(t.x, t.y, 2, t.x, t.y, 44 + flick);
+    let outerFlame = '#ea580c', midFlame = '#f59e0b', coreFlame = '#fef08a';
     if (game.state.king) {
-      tGrad.addColorStop(0, 'rgba(216, 180, 254, 0.55)');
-      tGrad.addColorStop(0.5, 'rgba(147, 51, 234, 0.22)');
+      tGrad.addColorStop(0, 'rgba(216, 180, 254, 0.58)');
+      tGrad.addColorStop(0.5, 'rgba(147, 51, 234, 0.24)');
       tGrad.addColorStop(1, 'rgba(147, 51, 234, 0)');
+      outerFlame = '#7c3aed'; midFlame = '#c084fc'; coreFlame = '#f5f3ff';
     } else if (game.state.orb) {
-      tGrad.addColorStop(0, 'rgba(253, 164, 175, 0.55)');
-      tGrad.addColorStop(0.5, 'rgba(225, 29, 72, 0.24)');
+      tGrad.addColorStop(0, 'rgba(253, 164, 175, 0.58)');
+      tGrad.addColorStop(0.5, 'rgba(225, 29, 72, 0.25)');
       tGrad.addColorStop(1, 'rgba(159, 18, 57, 0)');
+      outerFlame = '#be123c'; midFlame = '#fb7185'; coreFlame = '#fff1f2';
     } else if (game.state.map.hasPortal) {
-      tGrad.addColorStop(0, 'rgba(153, 246, 228, 0.55)');
-      tGrad.addColorStop(0.5, 'rgba(20, 184, 166, 0.24)');
+      tGrad.addColorStop(0, 'rgba(153, 246, 228, 0.58)');
+      tGrad.addColorStop(0.5, 'rgba(20, 184, 166, 0.25)');
       tGrad.addColorStop(1, 'rgba(15, 118, 110, 0)');
+      outerFlame = '#0d9488'; midFlame = '#2dd4bf'; coreFlame = '#f0fdfa';
     } else {
-      tGrad.addColorStop(0, 'rgba(251, 191, 36, 0.55)');
-      tGrad.addColorStop(0.5, 'rgba(234, 88, 12, 0.2)');
+      tGrad.addColorStop(0, 'rgba(251, 191, 36, 0.58)');
+      tGrad.addColorStop(0.5, 'rgba(234, 88, 12, 0.22)');
       tGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
     }
     ctx.fillStyle = tGrad;
-    ctx.beginPath(); ctx.arc(t.x, t.y, 38 + flick, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(t.x, t.y, 44 + flick, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = game.state.king ? '#f3e8ff' : (game.state.orb ? '#ffe4e6' : (game.state.map.hasPortal ? '#ccfbf1' : '#fde047'));
-    ctx.beginPath(); ctx.arc(t.x, t.y, 3.5, 0, Math.PI * 2); ctx.fill();
+    // Outer flickering flame teardrop
+    const fh = 10 + flick * 0.45;
+    ctx.fillStyle = outerFlame;
+    ctx.beginPath();
+    ctx.moveTo(t.x - 4.5, t.y + 1);
+    ctx.quadraticCurveTo(t.x - 5, t.y - fh * 0.6, t.x + sway, t.y - fh);
+    ctx.quadraticCurveTo(t.x + 5, t.y - fh * 0.6, t.x + 4.5, t.y + 1);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner bright flame core
+    ctx.fillStyle = midFlame;
+    ctx.beginPath();
+    ctx.moveTo(t.x - 2.6, t.y + 1);
+    ctx.quadraticCurveTo(t.x - 2.8, t.y - fh * 0.45, t.x + sway * 0.6, t.y - fh * 0.72);
+    ctx.quadraticCurveTo(t.x + 2.8, t.y - fh * 0.45, t.x + 2.6, t.y + 1);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = coreFlame;
+    ctx.beginPath(); ctx.arc(t.x, t.y - 1.5, 2.2, 0, Math.PI * 2); ctx.fill();
   });
 
   // 4. Yellow "X" Deployment Slots & Range Preview
